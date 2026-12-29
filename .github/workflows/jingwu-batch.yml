@@ -21,7 +21,7 @@ jobs:
             echo "Time (UTC): $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
             echo
             echo "=== Sites ==="
-            for entry in "getlethub|https://getlethub.com" "Vibe|https://vibe.com" "Render|https://render.com"; do
+            for entry in "getlethub|https://getlethub.com" "Vibe|https://jingwu-hub.thevibehosting.com" "Render|https://flask-hello-world-npzo.onrender.com"; do
               name="${entry%%|*}"
               url="${entry#*|}"
               result=$(curl -L -s -o /dev/null --max-time 20 -w 'http_code=%{http_code} time_total=%{time_total}s url_effective=%{url_effective}' "$url" || echo 'http_code=000 curl_failed')
