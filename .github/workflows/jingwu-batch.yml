@@ -1,0 +1,44 @@
+name: jingwu-batch
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    name: Site inspection and system info
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Inspect sites and collect system info
+        shell: bash
+        run: |
+          set -u
+          {
+            echo "=== Jingwu batch inspection ==="
+            echo "Time (UTC): $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+            echo
+            echo "=== Sites ==="
+            for entry in "getlethub|https://getlethub.com" "Vibe|https://vibe.com" "Render|https://render.com"; do
+              name="${entry%%|*}"
+              url="${entry#*|}"
+              result=$(curl -L -s -o /dev/null --max-time 20 -w 'http_code=%{http_code} time_total=%{time_total}s url_effective=%{url_effective}' "$url" || echo 'http_code=000 curl_failed')
+              echo "$name $url $result"
+            done
+            echo
+            echo "=== System info ==="
+            uname -a || true
+            cat /etc/os-release 2>/dev/null || true
+            echo "CPU cores: $(nproc 2>/dev/null || echo unknown)"
+            free -h 2>/dev/null || true
+            df -h 2>/dev/null || true
+          } | tee report.txt
+      - name: Upload inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jingwu-batch-report
+          path: report.txt
+          if-no-files-found: error
+          retention-days: 14
